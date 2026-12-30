@@ -5,9 +5,14 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+  pages: write
+  id-token: write
 jobs:
   actualizar:
     runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.publicar.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -20,3 +25,9 @@ jobs:
           git add index.html
           git diff --cached --quiet || git commit -m "Pronosticos del dia"
           git push
+      - run: mkdir sitio && cp index.html sitio/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: sitio
+      - id: publicar
+        uses: actions/deploy-pages@v4
